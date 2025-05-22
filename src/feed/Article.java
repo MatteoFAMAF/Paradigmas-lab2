@@ -3,9 +3,11 @@ package feed;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import namedEntity.NamedEntity;
 import namedEntity.heuristic.Heuristic;
+import namedEntity.Categories.*;
 
 /*Esta clase modela el contenido de un articulo (ie, un item en el caso del rss feed) */
 
@@ -87,7 +89,34 @@ public class Article {
 			if (h.isEntity(s)){
 				NamedEntity ne = this.getNamedEntity(s);
 				if (ne == null) {
-					this.namedEntityList.add(new NamedEntity(s, null,1));
+					// Adapto la funcion de computar NE's a mis modificaciones en NamedEntity
+					if (h.getCategory(s) == null){
+						// Categoria asignada "Other" por no estar en la BD
+						NamedEntity newNE = new Other(s, 1, h.getTopics(s), h.getAttributes(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("FirstName") || h.getCategory(s).equalsIgnoreCase("LastName") || h.getCategory(s).equalsIgnoreCase("Title")) {
+						NamedEntity newNE = new Person(s, 1, h.getTopics(s), h.getAttributes(s), h.getCategory(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("Country") || h.getCategory(s).equalsIgnoreCase("City") || h.getCategory(s).equalsIgnoreCase("Address") || h.getCategory(s).equalsIgnoreCase("OtherLocation")){
+						NamedEntity newNE = new Location(s, 1, h.getTopics(s), h.getAttributes(s), h.getCategory(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("Organization")){
+						NamedEntity newNE = new Organization(s, 1, h.getTopics(s), h.getAttributes(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("Product")){
+						NamedEntity newNE = new Product(s, 1, h.getTopics(s), h.getAttributes(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("Event")){
+						NamedEntity newNE = new Event(s, 1, h.getTopics(s), h.getAttributes(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("Date")){
+						NamedEntity newNE = new namedEntity.Categories.Date(s, 1, h.getTopics(s), h.getAttributes(s));
+						this.namedEntityList.add(newNE);
+					} else if (h.getCategory(s).equalsIgnoreCase("Other")) {					// Categoria "Other" en BD
+						NamedEntity newNE = new Other(s, 1, h.getTopics(s), h.getAttributes(s));
+						this.namedEntityList.add(newNE);
+					}
+
 				}else {
 					ne.incFrequency();
 				}
@@ -95,6 +124,10 @@ public class Article {
 		} 
 	}
 
+	// getter de la lista de NE's
+	public List<NamedEntity> getNamedEntities(){
+		return namedEntityList;
+	}
 	
 	public void prettyPrint() {
 		System.out.println("**********************************************************************************************");

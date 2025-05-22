@@ -8,4 +8,10 @@ package parser;
 
 public class RedditParser extends GeneralParser {
 
+    public void parse(String a, String b) {
+    /*
+     * No implementada
+     */
+    }
+    
 }
